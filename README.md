@@ -188,20 +188,10 @@ PDF, serta privasi pencarian makam publik.
 
 ## Penggunaan AI
 
-Sesuai panduan tugas bagian F, penggunaan AI dalam pengembangan proyek ini
-didokumentasikan secara terbuka:
-
-- **AI digunakan sebagai alat bantu pengembangan** (*development aid*) untuk:
-  menyusun struktur proyek, menulis kode awal (migration, model, controller,
-  view, test), menyusun data contoh (seeder), serta meninjau dan memperbaiki
-  kesalahan selama pengembangan.
-- **Keputusan desain dan tanggung jawab akhir berada pada mahasiswa.**
-  Rancangan sistem (entitas, peran, alur bisnis, aturan retribusi) berasal
-  dari proposal kelompok; seluruh kode ditinjau, dijalankan, dan diuji
-  (feature test hijau) sebelum dianggap selesai.
-- AI **tidak** digunakan untuk mengarang data lapangan. Seluruh data pada
-  sistem adalah data contoh hasil seeder; nominal tarif adalah asumsi
-  rancangan untuk studi kasus (lihat "Asumsi").
+Sesuai panduan tugas bagian F, AI digunakan sebagai alat bantu pengembangan
+(brainstorming, penyusunan kode awal, dan peninjauan kesalahan). Seluruh
+keputusan desain berasal dari proposal kelompok, dan kode yang dihasilkan
+ditinjau serta diuji oleh anggota kelompok sebelum digunakan.
 
 ## Asumsi dan Keputusan Implementasi
 
