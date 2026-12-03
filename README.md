@@ -163,24 +163,3 @@ Semua akun demo memakai kata sandi **`password`**.
 | Dokumentasi penggunaan AI | Bagian "Penggunaan AI" di bawah |
 
 
-
-## Asumsi dan Keputusan Implementasi
-
-1. **Nominal tarif** (umum Rp150.000, khusus Rp300.000) adalah asumsi
-   rancangan untuk studi kasus. Struktur tarif umum vs khusus mengacu pada
-   Peraturan Daerah Kota Palembang Nomor 12 Tahun 2015 tentang Retribusi
-   Pelayanan Pemakaman dan Pengabuan Mayat; nilai resminya dapat diubah Admin
-   melalui menu Tarif Retribusi.
-2. **Jatuh tempo** retribusi ditetapkan 31 Maret setiap tahun (dapat diubah
-   per tarif).
-3. **Kolom `lahan_snapshot`** pada tabel `jenazah`: saat pendaftaran ditolak
-   atau dibatalkan, hubungan ke lahan dilepas agar lahan dapat dipakai
-   kembali, tetapi label lahan tetap tersimpan untuk riwayat. Ini menjaga
-   aturan "satu lahan satu jenazah aktif" tanpa menghapus jejak pendaftaran.
-4. **Pembayaran dicatat manual oleh petugas** (bukan gerbang pembayaran
-   daring), sesuai proposal: petugas mencatat tanggal bayar dan nama
-   pembayar; keluarga memantau status melalui akun ahli waris.
-5. **Versi Laravel 13** digunakan (versi stabil terbaru saat pengembangan);
-   panduan mensyaratkan Laravel secara umum.
-6. **Locale `id`** dipakai agar format tanggal berbahasa Indonesia.
-
