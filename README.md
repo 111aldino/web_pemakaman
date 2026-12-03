@@ -213,13 +213,3 @@ ditinjau serta diuji oleh anggota kelompok sebelum digunakan.
    panduan mensyaratkan Laravel secara umum.
 6. **Locale `id`** dipakai agar format tanggal berbahasa Indonesia.
 
-## Pembagian Tugas
-
-| Anggota | Tugas | Status |
-|---|---|---|
-| _Nama anggota 1_ | _Diisi kelompok_ | _—_ |
-| _A. Farid Khumaidi_ | _Tampilan, Pencarian, Laporan, Pengujian_ | _✅_ |
-| _Nama anggota 3_ | _Diisi kelompok_ | _—_ |
-
-> Bagian ini diisi oleh kelompok sesuai pembagian kerja sebenarnya sebelum
-> pengumpulan.
