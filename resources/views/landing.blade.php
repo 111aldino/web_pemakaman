@@ -160,21 +160,45 @@
           </div>
         @endforeach
 
-        @if ($blokDenah)
+        @if ($blokDenahList->isNotEmpty())
           <div class="denah">
-            <h4>Denah petak — {{ $blokDenah->nama_blok }}</h4>
-            <p>Setiap petak adalah satu lahan. Keluarga memilih petak yang masih kosong, bukan sekadar blok.</p>
-            <div class="grid">
-              @foreach ($blokDenah->lahanMakam->take(120) as $lahan)
-                <div class="cell {{ $lahan->status === 'terisi' ? 'isi' : ($lahan->status === 'dipesan' ? 'pesan' : '') }}" title="{{ $lahan->label() }} — {{ $lahan->status }}"></div>
+            <h4>Denah petak per blok</h4>
+            <p>Setiap petak adalah satu lahan. Keluarga memilih petak yang masih kosong, bukan sekadar blok. Pilih blok untuk melihat denahnya.</p>
+            <div class="denah-tabs" role="tablist">
+              @foreach ($blokDenahList as $blok)
+                <button type="button" role="tab" class="denah-tab {{ $blok->id === $blokDenahAktifId ? 'active' : '' }}" data-denah-tab="{{ $blok->id }}">
+                  {{ $blok->nama_blok }} <small>({{ $blok->lahanMakam->where('status', 'kosong')->count() }} kosong)</small>
+                </button>
               @endforeach
             </div>
+            @foreach ($blokDenahList as $blok)
+              <div class="denah-panel {{ $blok->id === $blokDenahAktifId ? 'active' : '' }}" data-denah-panel="{{ $blok->id }}">
+                <div class="grid">
+                  @foreach ($blok->lahanMakam->take(120) as $lahan)
+                    <div class="cell {{ $lahan->status === 'terisi' ? 'isi' : ($lahan->status === 'dipesan' ? 'pesan' : '') }}" title="{{ $lahan->label() }} — {{ $lahan->status }}"></div>
+                  @endforeach
+                </div>
+                @if ($blok->lahanMakam->count() > 120)
+                  <p class="denah-note">Menampilkan 120 petak pertama dari {{ number_format($blok->lahanMakam->count(), 0, ',', '.') }} lahan di {{ $blok->nama_blok }}.</p>
+                @endif
+              </div>
+            @endforeach
             <div class="legend">
               <span><i style="background:#2C4F43"></i>Terisi</span>
               <span><i style="background:#E3C98F"></i>Dipesan</span>
               <span><i style="background:#fff;border:1px solid #C9D6C6"></i>Kosong</span>
             </div>
           </div>
+          <script>
+            document.querySelectorAll('[data-denah-tab]').forEach(function (tab) {
+              tab.addEventListener('click', function () {
+                document.querySelectorAll('[data-denah-tab]').forEach(function (t) { t.classList.remove('active'); });
+                document.querySelectorAll('[data-denah-panel]').forEach(function (p) { p.classList.remove('active'); });
+                tab.classList.add('active');
+                document.querySelector('[data-denah-panel="' + tab.dataset.denahTab + '"]').classList.add('active');
+              });
+            });
+          </script>
         @endif
       </div>
       <div class="avail-note">

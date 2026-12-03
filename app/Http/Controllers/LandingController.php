@@ -32,11 +32,11 @@ class LandingController extends Controller
             ];
         });
 
-        // Denah petak contoh: blok dengan lahan kosong terbanyak.
-        $blokDenah = Blok::with('lahanMakam')
-            ->get()
+        // Denah petak semua blok; tab aktif awal = blok dengan lahan kosong terbanyak.
+        $blokDenahList = Blok::with('lahanMakam')->orderBy('nama_blok')->get();
+        $blokDenahAktifId = $blokDenahList
             ->sortByDesc(fn (Blok $b) => $b->lahanMakam->where('status', LahanMakam::STATUS_KOSONG)->count())
-            ->first();
+            ->first()?->id;
 
         $tahun = (int) now()->format('Y');
         $tarifUmum = TarifRetribusi::untuk($tahun, 'umum');
@@ -44,7 +44,7 @@ class LandingController extends Controller
 
         return view('landing', compact(
             'totalLahan', 'kosong', 'terisi', 'totalJenazah',
-            'blokStats', 'blokDenah', 'tarifUmum', 'tarifKhusus', 'tahun'
+            'blokStats', 'blokDenahList', 'blokDenahAktifId', 'tarifUmum', 'tarifKhusus', 'tahun'
         ));
     }
 
