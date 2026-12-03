@@ -218,7 +218,7 @@ ditinjau serta diuji oleh anggota kelompok sebelum digunakan.
 | Anggota | Tugas | Status |
 |---|---|---|
 | _Nama anggota 1_ | _Diisi kelompok_ | _—_ |
-| _Nama anggota 2_ | _Diisi kelompok_ | _—_ |
+| _A. Farid Khumaidi_ | _Tampilan, Pencarian, Laporan, Pengujian_ | _✅_ |
 | _Nama anggota 3_ | _Diisi kelompok_ | _—_ |
 
 > Bagian ini diisi oleh kelompok sesuai pembagian kerja sebenarnya sebelum
