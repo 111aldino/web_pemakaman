@@ -1,0 +1,76 @@
+/* Tambahan gaya halaman aplikasi (dashboard) — melengkapi dashboard.css */
+
+/* Tombol */
+.btn{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-weight:600;font-size:13px;border-radius:9px;padding:9px 16px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:.15s;line-height:1.2}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#075985}
+.btn-dark{background:var(--primary);color:#fff}
+.btn-dark:hover{background:var(--primary-2)}
+.btn-ghost{background:#fff;border-color:var(--border);color:var(--secondary)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-green{background:#15803D;color:#fff}
+.btn-green:hover{background:#166534}
+.btn-red{background:#DC2626;color:#fff}
+.btn-red:hover{background:#B91C1C}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:7px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Formulir */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid .full{grid-column:1/-1}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--primary);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:13.5px;color:var(--fg);background:#fff;border:1px solid var(--border);border-radius:9px;padding:10px 12px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.field .err{color:var(--red);font-size:12px;margin-top:5px}
+.field .hint{color:#94A3B8;font-size:11.5px;margin-top:5px}
+.form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* Alert */
+.alert{border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:16px;border:1px solid}
+.alert-success{background:var(--green-bg);color:var(--green);border-color:#BBF7D0}
+.alert-error{background:var(--red-bg);color:var(--red);border-color:#FECACA}
+.alert ul{margin:0;padding-left:18px}
+
+/* Pill tambahan */
+.pill.bad{background:var(--red-bg);color:var(--red)}
+.pill.info{background:var(--accent-tint);color:var(--accent)}
+
+/* Toolbar daftar */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .spacer{flex:1}
+.toolbar select,.toolbar input[type=text],.toolbar input[type=number]{font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:9px;padding:8px 11px;background:#fff;outline:none;color:var(--fg)}
+.toolbar select:focus,.toolbar input:focus{border-color:var(--accent)}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h2{font-size:20px;font-weight:600;color:var(--primary)}
+.page-head p{font-size:12.5px;color:var(--muted-fg);margin-top:3px}
+.empty{padding:36px;text-align:center;color:#94A3B8;font-size:13.5px}
+
+/* Detail */
+.dl{display:grid;grid-template-columns:190px 1fr;gap:0}
+.dl dt{font-size:12.5px;font-weight:600;color:var(--muted-fg);padding:10px 0;border-bottom:1px solid #F1F5F9}
+.dl dd{font-size:13.5px;color:var(--fg);padding:10px 0;border-bottom:1px solid #F1F5F9;margin:0}
+.dl dt:last-of-type,.dl dd:last-of-type{border-bottom:none}
+
+/* Pagination (markup Tailwind bawaan Laravel, diperkecil) */
+nav[role=navigation]{margin-top:16px}
+nav[role=navigation] svg{width:16px;height:16px}
+
+/* Denah petak di dashboard */
+.denah-grid{display:grid;grid-template-columns:repeat(20,1fr);gap:4px}
+.denah-grid .cell{aspect-ratio:1;border-radius:3px;background:#fff;border:1px solid #CBD5E1}
+.denah-grid .cell.isi{background:var(--secondary);border-color:var(--secondary)}
+.denah-grid .cell.pesan{background:#F59E0B;border-color:#D97706}
+
+/* Grafik batang CSS */
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+.bars .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bars .bar{width:100%;max-width:38px;background:var(--accent);border-radius:6px 6px 0 0;min-height:3px}
+.bars .bar-lbl{font-size:10.5px;color:var(--muted-fg);font-family:'Fira Code',monospace}
+.bars .bar-val{font-size:10.5px;color:var(--primary);font-family:'Fira Code',monospace;font-weight:600}
+
+/* Cetak laporan */
+@media print{
+  .sidebar,.topbar,.toolbar,.no-print{display:none!important}
+  .content{padding:0}
+  .card{border:none;padding:0}
+}
