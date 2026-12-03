@@ -9,17 +9,6 @@ Tempat Pemakaman Umum (TPU) Berbasis Web"** untuk tugas UAS mata kuliah
 Pemrograman Web (Laravel), Program Studi Sistem Informasi, UIN Raden Fatah
 Palembang.
 
-## Tech Stack
-
-| Komponen | Teknologi |
-|---|---|
-| Framework | Laravel 13 (PHP 8.3) |
-| Database | MySQL / MariaDB (produksi); SQLite (pengembangan lokal) |
-| Template | Blade |
-| CSS | Tailwind CSS (CDN) + CSS kustom per halaman |
-| PDF | barryvdh/laravel-dompdf |
-| Testing | PHPUnit (feature test) |
-| Version control | Git (repositori lokal) |
 
 ## Cara Menjalankan
 
@@ -173,25 +162,7 @@ Semua akun demo memakai kata sandi **`password`**.
 | ≥ 1 proses bisnis lintas entitas | Pendaftaran → dipesan → verifikasi → terisi → retribusi → pembayaran |
 | Dokumentasi penggunaan AI | Bagian "Penggunaan AI" di bawah |
 
-## Pengujian
 
-```bash
-php artisan test
-```
-
-32 feature test (121 assertions) mencakup: autentikasi dan pengarahan per
-peran, penolakan akses lintas peran, isolasi data ahli waris, alur utama
-pendaftaran sampai lunas, nominal menurut jenis blok, penolakan & pembatalan,
-larangan verifikasi pendaftaran sendiri, penahanan verifikasi tanpa tarif,
-penerbitan tahunan tanpa ganda, perlindungan hapus, validasi CRUD, laporan &
-PDF, serta privasi pencarian makam publik.
-
-## Penggunaan AI
-
-Sesuai panduan tugas bagian F, AI digunakan sebagai alat bantu pengembangan
-(brainstorming, penyusunan kode awal, dan peninjauan kesalahan). Seluruh
-keputusan desain berasal dari proposal kelompok, dan kode yang dihasilkan
-ditinjau serta diuji oleh anggota kelompok sebelum digunakan.
 
 ## Asumsi dan Keputusan Implementasi
 
