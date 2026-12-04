@@ -142,25 +142,6 @@ Semua akun demo memakai kata sandi **`password`**.
 6. Penerbitan retribusi tahunan bersifat idempotent dan terjadwal otomatis
    setiap 1 Januari (`php artisan retribusi:terbitkan`).
 
-## Pemetaan ke Panduan Tugas
-
-| Syarat panduan | Implementasi |
-|---|---|
-| Laravel + PHP, MySQL/MariaDB | Laravel 13, konfigurasi MySQL di `.env.example` |
-| Blade + Tailwind/Bootstrap | Blade + Tailwind CDN + CSS kustom |
-| Migration + Eloquent ORM | 7 tabel dengan relasi Eloquent |
-| Git | Repositori Git lokal dengan commit bertahap |
-| Autentikasi login/logout | Controller login manual, rate-limited |
-| ≥ 2 peran, akses berbeda | 3 peran: Admin, Petugas, Ahli Waris (middleware + policy) |
-| Dashboard per peran | Dashboard Admin, Petugas, Beranda Keluarga |
-| CRUD | Blok, lahan, tarif, pengguna, pendaftaran |
-| ≥ 3 entitas berelasi | users, blok, lahan_makam, jenazah, ahli_waris, tarif_retribusi, retribusi |
-| Validasi formulir | FormRequest di semua formulir |
-| Pencarian / filter | Jenazah, ahli waris, lahan, retribusi, pencarian makam publik |
-| ≥ 1 laporan | Rekap lahan + rekap retribusi, ekspor PDF |
-| Otorisasi berbasis peran | Middleware peran + Policy (isolasi data keluarga) |
-| ≥ 1 proses bisnis lintas entitas | Pendaftaran → dipesan → verifikasi → terisi → retribusi → pembayaran |
-| Dokumentasi penggunaan AI | Bagian "Penggunaan AI" di bawah |
 
 
 
