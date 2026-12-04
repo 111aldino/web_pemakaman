@@ -35,9 +35,9 @@ php artisan serve
 
 Buka <http://127.0.0.1:8000>.
 
-### Opsi B — XAMPP (MySQL/MariaDB)
+### Opsi B — XAMPP/LARAGON
 
-1. Nyalakan Apache dan MySQL dari XAMPP Control Panel.
+1. Nyalakan Apache dan MySQL dari XAMPP/LARAGON
 2. Buat database `web_pemakaman` di phpMyAdmin (atau `CREATE DATABASE web_pemakaman;`).
 3. `.env.example` sudah dikonfigurasi untuk MySQL:
 
