@@ -163,3 +163,9 @@ Semua akun demo memakai kata sandi **`password`**.
 | Dokumentasi penggunaan AI | Bagian "Penggunaan AI" di bawah |
 
 
+
+## Kontributor
+
+- [111aldino](https://github.com/111aldino)
+- [faridzz-source](https://github.com/faridzz-source)
+- [aldopratama44](https://github.com/aldopratama44)
