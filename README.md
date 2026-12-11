@@ -83,43 +83,6 @@ Semua akun demo memakai kata sandi **`password`**.
   Rp300.000/tahun, jatuh tempo 31 Maret;
 - 1.570 baris retribusi (1.176 lunas, sisanya belum/tunggakan).
 
-## Fitur
-
-### Publik (tanpa login)
-
-- Halaman utama: statistik live, layanan, prosedur pemakaman,
-  ketersediaan lahan per blok (bar + denah petak), tabel tarif umum vs khusus.
-- Pencarian makam berdasarkan nama jenazah — hasil hanya menampilkan
-  **blok dan nomor lahan**; data ahli waris tidak ditampilkan ke publik.
-
-### Admin
-
-- Dashboard: KPI lahan/jenazah/retribusi, grafik pemakaman per bulan,
-  daftar pendaftaran menunggu verifikasi.
-- CRUD blok, lahan makam (termasuk tambah lahan massal), tarif retribusi,
-  dan akun pengguna.
-- Verifikasi pendaftaran: setujui (lahan menjadi *terisi* + retribusi tahun
-  berjalan terbit otomatis), tolak (dengan alasan, lahan kembali *kosong*),
-  batalkan pendaftaran yang sudah disetujui (hanya bila belum ada pembayaran
-  lunas).
-- Penerbitan retribusi tahunan manual (idempotent — tidak membuat tagihan
-  ganda).
-- Laporan: rekap lahan per blok dan rekap retribusi per tahun, masing-masing
-  dengan ekspor PDF.
-
-### Petugas
-
-- Pendaftaran pemakaman: data jenazah + ahli waris (dapat lebih dari satu) +
-  pilihan lahan kosong → lahan berstatus *dipesan*, pendaftaran *menunggu*.
-- Pencatatan pembayaran retribusi (manual: tanggal bayar, nama pembayar,
-  pencatat tercatat otomatis).
-- Pencarian & penyaringan data jenazah, ahli waris, dan lahan.
-
-### Ahli Waris (Keluarga)
-
-- Melihat lahan makam keluarga sendiri dan riwayat retribusi
-  (lunas / belum / tunggakan).
-- Terisolasi: keluarga hanya dapat melihat data yang terhubung ke akunnya.
 
 ### Aturan Bisnis Utama
 
