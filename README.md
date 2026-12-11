@@ -1,7 +1,6 @@
-# SIMAKAM v2.0 — Sistem Informasi Pemakaman Kota Palembang
+# SIMAKAM — Sistem Informasi Pemakaman
 
-Aplikasi web manajemen Tempat Pemakaman Umum (TPU) untuk UPTD Pemakaman Kota
-Palembang. Sistem mengelola blok dan lahan makam, pendaftaran pemakaman,
+Aplikasi web manajemen Tempat Pemakaman Umum (TPU) untuk UPTD. Sistem mengelola blok dan lahan makam, pendaftaran pemakaman,
 verifikasi, retribusi tahunan, kuitansi PDF, dan laporan rekap.
 
 
