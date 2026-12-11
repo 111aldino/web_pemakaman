@@ -12,17 +12,24 @@ class LahanController extends Controller
 {
     public function index(Request $request): View
     {
-        $lahan = LahanMakam::with('blok')
+        $viewMode = $request->query('view', 'tabel');
+
+        $query = LahanMakam::with(['blok', 'jenazah'])
             ->when($request->filled('blok_id'), fn ($q) => $q->where('blok_id', $request->blok_id))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status),
                 fn ($q) => $q->where('status', LahanMakam::STATUS_KOSONG))
-            ->orderBy('blok_id')->orderBy('nomor_lahan')
-            ->paginate(30)
-            ->withQueryString();
+            ->when($request->filled('q'), fn ($q) => $q->where('nomor_lahan', 'like', '%'.$request->q.'%'))
+            ->orderBy('blok_id')->orderBy('id');
 
-        $blok = Blok::withCount(['lahanMakam as kosong_count' => fn ($q) => $q->where('status', LahanMakam::STATUS_KOSONG)])
-            ->orderBy('nama_blok')->get();
+        $lahan = $viewMode === 'denah'
+            ? $query->paginate(120)->withQueryString()
+            : $query->paginate(30)->withQueryString();
 
-        return view('petugas.lahan.index', compact('lahan', 'blok'));
+        $blok = Blok::withCount([
+            'lahanMakam as kosong_count' => fn ($q) => $q->where('status', LahanMakam::STATUS_KOSONG),
+            'lahanMakam as total_count',
+        ])->orderBy('nama_blok')->get();
+
+        return view('petugas.lahan.index', compact('lahan', 'blok', 'viewMode'));
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Requests\UpdatePendaftaranRequest;
 use App\Models\Blok;
 use App\Models\Jenazah;
 use App\Models\LahanMakam;
+use App\Models\TarifRetribusi;
 use App\Models\User;
 use App\Services\PendaftaranService;
 use Illuminate\Http\RedirectResponse;
@@ -31,19 +32,28 @@ class PendaftaranController extends Controller
         return view('petugas.pendaftaran.index', compact('pendaftaran'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $blokKosong = Blok::withCount(['lahanMakam as kosong_count' => fn ($q) => $q->where('status', LahanMakam::STATUS_KOSONG)])
             ->orderBy('nama_blok')->get();
 
         $lahanKosong = LahanMakam::with('blok')
             ->where('status', LahanMakam::STATUS_KOSONG)
-            ->orderBy('blok_id')->orderBy('nomor_lahan')
+            ->orderBy('blok_id')->orderBy('id')
             ->get();
 
         $akunKeluarga = User::where('role', User::ROLE_AHLI_WARIS)->orderBy('nama')->get();
+        $selectedLahanId = old('lahan_makam_id', $request->query('lahan_id'));
 
-        return view('petugas.pendaftaran.create', compact('blokKosong', 'lahanKosong', 'akunKeluarga'));
+        $tahun = (int) now()->format('Y');
+        $tarifMap = [
+            'umum' => TarifRetribusi::untuk($tahun, 'umum')?->nominal,
+            'khusus' => TarifRetribusi::untuk($tahun, 'khusus')?->nominal,
+        ];
+
+        return view('petugas.pendaftaran.create', compact(
+            'blokKosong', 'lahanKosong', 'akunKeluarga', 'selectedLahanId', 'tarifMap', 'tahun'
+        ));
     }
 
     public function store(StorePendaftaranRequest $request): RedirectResponse

@@ -16,15 +16,22 @@ class VerifikasiController extends Controller
 
     public function index(Request $request): View
     {
+        $statusAktif = $request->query('status', Jenazah::MENUNGGU);
+
         $pendaftaran = Jenazah::with(['lahanMakam.blok', 'pencatat', 'ahliWaris'])
-            ->when($request->filled('status'), fn ($q) => $q->where('status_pendaftaran', $request->status),
-                fn ($q) => $q->where('status_pendaftaran', Jenazah::MENUNGGU))
+            ->where('status_pendaftaran', $statusAktif)
             ->when($request->filled('q'), fn ($q) => $q->where('nama', 'like', '%'.$request->q.'%'))
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.verifikasi.index', compact('pendaftaran'));
+        $countMenunggu = Jenazah::where('status_pendaftaran', Jenazah::MENUNGGU)->count();
+        $countDisetujui = Jenazah::where('status_pendaftaran', Jenazah::DISETUJUI)->count();
+        $countDitolak = Jenazah::where('status_pendaftaran', Jenazah::DITOLAK)->count();
+
+        return view('admin.verifikasi.index', compact(
+            'pendaftaran', 'statusAktif', 'countMenunggu', 'countDisetujui', 'countDitolak'
+        ));
     }
 
     public function show(Jenazah $jenazah): View

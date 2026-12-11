@@ -1,8 +1,25 @@
-# SIMAKAM — Sistem Informasi Pemakaman Kota Palembang
+# SIMAKAM v2.0 — Sistem Informasi Pemakaman Kota Palembang
 
 Aplikasi web manajemen Tempat Pemakaman Umum (TPU) untuk UPTD Pemakaman Kota
 Palembang. Sistem mengelola blok dan lahan makam, pendaftaran pemakaman,
-verifikasi, retribusi tahunan, dan laporan rekap.
+verifikasi, retribusi tahunan, kuitansi PDF, dan laporan rekap.
+
+## Ringkasan Peningkatan (v2.0)
+
+- **Desain Terpadu & Responsif Penuh**: Menyatukan identitas visual halaman publik dan dashboard (palet *Deep Pine & Emerald* + aksen *Brass*, font `Lora` & `Plus Jakarta Sans`), menghilangkan ketergantungan runtime Tailwind CDN, menambahkan navigasi mobile/drawer sidebar, tabel responsif, custom pagination, dan alert dengan tombol tutup.
+- **Halaman Publik & Login**: Kotak pencarian makam cepat di Hero, denah petak interaktif (filter status, pencarian nomor petak, inspektor petak, tombol tampilkan semua petak), bagian FAQ interaktif, tautan kontak WhatsApp/Telepon aktif, filter blok & paginasi di Pencarian Makam, serta halaman Login split-screen dengan *Ingat Saya*, toggle kata sandi, dan isi cepat akun demo.
+- **Dashboard & Alur Kerja Per Peran**:
+  - **Admin**: KPI dapat diklik, bar aksi cepat, realisasi pelunasan retribusi, tab status verifikasi dengan jumlah, tampilan Tabel/Denah di Data Lahan (menampilkan nama jenazah), dan optimasi query `withCount`.
+  - **Petugas**: Pemilih petak visual interaktif pada formulir pendaftaran (tersinkron dengan dropdown + pratinjau tarif + pra-pilih dari halaman Lahan), tambah/hapus dinamis baris ahli waris, widget retribusi prioritas, serta modal pencatatan pembayaran (menggantikan formulir inline di sel tabel).
+  - **Keluarga (Ahli Waris)**: Ringkasan KPI keluarga, tombol unduh **Kuitansi Pembayaran PDF**, panduan loket pembayaran, dan fitur cetak ringkasan dengan isolasi data tetap terjaga.
+- **Kuitansi PDF, Ekspor CSV & Laporan Berkop Surat**: Fitur unduh kuitansi PDF resmi (`KW-SIMAKAM-...`), ekspor CSV ramah Excel (UTF-8 BOM) untuk Rekap Lahan dan Rekap Retribusi, serta pembaruan template PDF berkop surat UPTD Pemakaman.
+- **Perbaikan Bug**:
+  - Memperbaiki perhitungan nomor maksimum lahan massal secara numerik (`Admin\LahanController::store`) yang sebelumnya memicu tabrakan nomor di atas `99` akibat perbandingan string SQL `MAX`.
+  - Menyelaraskan batas tanggal `Retribusi::isTunggakan()` agar konsisten dengan filter SQL (`jatuh_tempo < hari ini`).
+  - Memperbaiki pencarian global di topbar agar mendukung pencarian berdasarkan nama jenazah, nama blok, maupun nomor lahan.
+  - Menghilangkan query duplikat di `LandingController` dan memindahkan metrik sidebar ke `AppServiceProvider` View Composer.
+
+---
 
 Proyek ini adalah implementasi dari proposal **"Sistem Informasi Manajemen
 Tempat Pemakaman Umum (TPU) Berbasis Web"** untuk tugas UAS mata kuliah
