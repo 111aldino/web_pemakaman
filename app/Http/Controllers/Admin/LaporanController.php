@@ -10,6 +10,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
@@ -23,6 +24,25 @@ class LaporanController extends Controller
         $pdf = Pdf::loadView('admin.laporan.lahan-pdf', ['rekap' => $this->rekapLahan()]);
 
         return $pdf->download('laporan-rekap-lahan.pdf');
+    }
+
+    public function lahanCsv(): StreamedResponse
+    {
+        $rekap = $this->rekapLahan();
+
+        return response()->streamDownload(function () use ($rekap) {
+            $out = fopen('php://output', 'w');
+            // UTF-8 BOM agar Excel membaca karakter Indonesia dengan benar.
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Blok', 'Jenis', 'Total Lahan', 'Kosong', 'Dipesan', 'Terisi', 'Okupansi (%)']);
+            foreach ($rekap['baris'] as $b) {
+                $persen = $b['total'] > 0 ? round($b['terisi'] / $b['total'] * 100) : 0;
+                fputcsv($out, [$b['nama'], ucfirst($b['jenis']), $b['total'], $b['kosong'], $b['dipesan'], $b['terisi'], $persen.'%']);
+            }
+            $totalPersen = $rekap['total']['total'] > 0 ? round($rekap['total']['terisi'] / $rekap['total']['total'] * 100) : 0;
+            fputcsv($out, ['TOTAL', '', $rekap['total']['total'], $rekap['total']['kosong'], $rekap['total']['dipesan'], $rekap['total']['terisi'], $totalPersen.'%']);
+            fclose($out);
+        }, 'laporan-rekap-lahan.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function retribusi(Request $request): View
@@ -48,16 +68,41 @@ class LaporanController extends Controller
         return $pdf->download('laporan-rekap-retribusi-'.$tahun.'.pdf');
     }
 
+    public function retribusiCsv(Request $request): StreamedResponse
+    {
+        $tahun = (int) $request->query('tahun', now()->format('Y'));
+        $rekap = $this->rekapRetribusi($tahun);
+
+        return response()->streamDownload(function () use ($rekap, $tahun) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Blok', 'Tahun', 'Terbit', 'Lunas', 'Belum Lunas', 'Tunggakan', 'Realisasi (%)', 'Nominal Terbit (Rp)', 'Nominal Lunas (Rp)', 'Nominal Tunggakan (Rp)']);
+            foreach ($rekap['per_blok'] as $b) {
+                $persen = $b['terbit'] > 0 ? round($b['lunas'] / $b['terbit'] * 100) : 0;
+                fputcsv($out, [$b['nama'], $tahun, $b['terbit'], $b['lunas'], $b['belum'], $b['tunggakan'], $persen.'%', $b['nominal_terbit'], $b['nominal_lunas'], $b['nominal_tunggakan']]);
+            }
+            $t = $rekap['total'];
+            $totalPersen = $t['terbit'] > 0 ? round($t['lunas'] / $t['terbit'] * 100) : 0;
+            fputcsv($out, ['TOTAL', $tahun, $t['terbit'], $t['lunas'], $t['belum'], $t['tunggakan'], $totalPersen.'%', $t['nominal_terbit'], $t['nominal_lunas'], $t['nominal_tunggakan']]);
+            fclose($out);
+        }, 'laporan-rekap-retribusi-'.$tahun.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     private function rekapLahan(): array
     {
-        $baris = Blok::with('lahanMakam')->orderBy('nama_blok')->get()->map(function (Blok $blok) {
+        $baris = Blok::withCount([
+            'lahanMakam as total',
+            'lahanMakam as kosong' => fn ($q) => $q->where('status', LahanMakam::STATUS_KOSONG),
+            'lahanMakam as dipesan' => fn ($q) => $q->where('status', LahanMakam::STATUS_DIPESAN),
+            'lahanMakam as terisi' => fn ($q) => $q->where('status', LahanMakam::STATUS_TERISI),
+        ])->orderBy('nama_blok')->get()->map(function (Blok $blok) {
             return [
                 'nama' => $blok->nama_blok,
                 'jenis' => $blok->jenis,
-                'total' => $blok->lahanMakam->count(),
-                'kosong' => $blok->lahanMakam->where('status', LahanMakam::STATUS_KOSONG)->count(),
-                'dipesan' => $blok->lahanMakam->where('status', LahanMakam::STATUS_DIPESAN)->count(),
-                'terisi' => $blok->lahanMakam->where('status', LahanMakam::STATUS_TERISI)->count(),
+                'total' => $blok->total,
+                'kosong' => $blok->kosong,
+                'dipesan' => $blok->dipesan,
+                'terisi' => $blok->terisi,
             ];
         });
 

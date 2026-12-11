@@ -40,10 +40,10 @@ class Retribusi extends Model
         return $this->belongsTo(User::class, 'dicatat_oleh');
     }
 
-    /** Tunggakan = belum lunas dan sudah melewati jatuh tempo. */
+    /** Tunggakan = belum lunas dan tanggal jatuh tempo sudah lewat hari ini (konsisten dengan query < hari ini). */
     public function isTunggakan(): bool
     {
-        return $this->status === self::BELUM && $this->jatuh_tempo->isPast();
+        return $this->status === self::BELUM && $this->jatuh_tempo->lt(now()->startOfDay());
     }
 
     public function statusLabel(): string
@@ -53,5 +53,10 @@ class Retribusi extends Model
         }
 
         return $this->isTunggakan() ? 'Tunggakan' : 'Belum lunas';
+    }
+
+    public function nomorKuitansi(): string
+    {
+        return sprintf('KW-SIMAKAM-%d-%05d', $this->tahun, $this->id);
     }
 }

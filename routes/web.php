@@ -47,12 +47,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/retribusi', [AdminRetribusi::class, 'index'])->name('retribusi.index');
     Route::post('/retribusi/terbitkan', [AdminRetribusi::class, 'terbitkan'])->name('retribusi.terbitkan');
     Route::post('/retribusi/{retribusi}/bayar', [AdminRetribusi::class, 'catatBayar'])->name('retribusi.bayar');
+    Route::get('/retribusi/{retribusi}/kuitansi', [AdminRetribusi::class, 'kuitansi'])->name('retribusi.kuitansi');
     Route::delete('/retribusi/{retribusi}', [AdminRetribusi::class, 'destroy'])->name('retribusi.destroy');
 
     Route::get('/laporan/lahan', [LaporanController::class, 'lahan'])->name('laporan.lahan');
     Route::get('/laporan/lahan/pdf', [LaporanController::class, 'lahanPdf'])->name('laporan.lahan.pdf');
+    Route::get('/laporan/lahan/csv', [LaporanController::class, 'lahanCsv'])->name('laporan.lahan.csv');
     Route::get('/laporan/retribusi', [LaporanController::class, 'retribusi'])->name('laporan.retribusi');
     Route::get('/laporan/retribusi/pdf', [LaporanController::class, 'retribusiPdf'])->name('laporan.retribusi.pdf');
+    Route::get('/laporan/retribusi/csv', [LaporanController::class, 'retribusiCsv'])->name('laporan.retribusi.csv');
 });
 
 // Petugas Makam
@@ -68,10 +71,12 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('petugas')->name('petu
 
     Route::get('/retribusi', [PetugasRetribusi::class, 'index'])->name('retribusi.index');
     Route::post('/retribusi/{retribusi}/bayar', [PetugasRetribusi::class, 'catatBayar'])->name('retribusi.bayar');
+    Route::get('/retribusi/{retribusi}/kuitansi', [PetugasRetribusi::class, 'kuitansi'])->name('retribusi.kuitansi');
 });
 
 // Ahli Waris / Keluarga
 Route::middleware(['auth', 'role:ahli_waris'])->prefix('keluarga')->name('keluarga.')->group(function () {
     Route::get('/', [BerandaController::class, 'index'])->name('beranda');
     Route::get('/lahan/{lahan}', [BerandaController::class, 'lahan'])->name('lahan');
+    Route::get('/retribusi/{retribusi}/kuitansi', [BerandaController::class, 'kuitansi'])->name('retribusi.kuitansi');
 });

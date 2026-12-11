@@ -25,6 +25,15 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        return view('petugas.dashboard', compact('kosong', 'dipesan', 'menunggu', 'belumLunas', 'tunggakan', 'pendaftaranSaya'));
+        $tunggakanTerbaru = Retribusi::with(['lahanMakam.blok', 'lahanMakam.jenazah.ahliWaris'])
+            ->where('status', Retribusi::BELUM)
+            ->orderBy('jatuh_tempo')
+            ->limit(6)
+            ->get();
+
+        return view('petugas.dashboard', compact(
+            'kosong', 'dipesan', 'menunggu', 'belumLunas', 'tunggakan',
+            'pendaftaranSaya', 'tunggakanTerbaru'
+        ));
     }
 }

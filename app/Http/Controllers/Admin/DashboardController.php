@@ -13,10 +13,30 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $totalLahan = LahanMakam::count();
-        $kosong = LahanMakam::where('status', LahanMakam::STATUS_KOSONG)->count();
-        $dipesan = LahanMakam::where('status', LahanMakam::STATUS_DIPESAN)->count();
-        $terisi = LahanMakam::where('status', LahanMakam::STATUS_TERISI)->count();
+        // Optimasi: agregasi lahan per blok menggunakan withCount (tanpa memuat seluruh 1.248 baris ke memori).
+        $blokStats = Blok::withCount([
+            'lahanMakam as total',
+            'lahanMakam as terisi' => fn ($q) => $q->where('status', LahanMakam::STATUS_TERISI),
+            'lahanMakam as dipesan' => fn ($q) => $q->where('status', LahanMakam::STATUS_DIPESAN),
+            'lahanMakam as kosong' => fn ($q) => $q->where('status', LahanMakam::STATUS_KOSONG),
+        ])->orderBy('nama_blok')->get()->map(function (Blok $blok) {
+            return [
+                'id' => $blok->id,
+                'nama' => $blok->nama_blok,
+                'jenis' => $blok->jenis,
+                'total' => $blok->total,
+                'terisi' => $blok->terisi,
+                'dipesan' => $blok->dipesan,
+                'kosong' => $blok->kosong,
+                'persen' => $blok->total > 0 ? (int) round($blok->terisi / $blok->total * 100) : 0,
+            ];
+        });
+
+        $totalLahan = $blokStats->sum('total');
+        $kosong = $blokStats->sum('kosong');
+        $dipesan = $blokStats->sum('dipesan');
+        $terisi = $blokStats->sum('terisi');
+
         $menunggu = Jenazah::where('status_pendaftaran', Jenazah::MENUNGGU)->count();
         $totalJenazah = Jenazah::where('status_pendaftaran', Jenazah::DISETUJUI)->count();
 
@@ -24,26 +44,19 @@ class DashboardController extends Controller
         $retribusiTahunIni = Retribusi::where('tahun', $tahun);
         $terbit = (clone $retribusiTahunIni)->count();
         $lunas = (clone $retribusiTahunIni)->where('status', Retribusi::LUNAS)->count();
+        $nominalTerbit = (int) (clone $retribusiTahunIni)->sum('nominal');
+        $nominalLunas = (int) (clone $retribusiTahunIni)->where('status', Retribusi::LUNAS)->sum('nominal');
+        $persenLunas = $terbit > 0 ? (int) round($lunas / $terbit * 100) : 0;
+
+        $hariIni = now()->format('Y-m-d');
         $tunggakan = Retribusi::where('status', Retribusi::BELUM)
-            ->where('jatuh_tempo', '<', now()->format('Y-m-d'))->count();
-        $nominalTunggakan = Retribusi::where('status', Retribusi::BELUM)
-            ->where('jatuh_tempo', '<', now()->format('Y-m-d'))->sum('nominal');
-        $penerimaanBulanIni = Retribusi::where('status', Retribusi::LUNAS)
+            ->where('jatuh_tempo', '<', $hariIni)->count();
+        $nominalTunggakan = (int) Retribusi::where('status', Retribusi::BELUM)
+            ->where('jatuh_tempo', '<', $hariIni)->sum('nominal');
+        $penerimaanBulanIni = (int) Retribusi::where('status', Retribusi::LUNAS)
             ->whereYear('tgl_bayar', now()->year)
             ->whereMonth('tgl_bayar', now()->month)
             ->sum('nominal');
-
-        $blokStats = Blok::with('lahanMakam')->orderBy('nama_blok')->get()->map(function (Blok $blok) {
-            $total = $blok->lahanMakam->count();
-            $terisi = $blok->lahanMakam->where('status', LahanMakam::STATUS_TERISI)->count();
-
-            return [
-                'nama' => $blok->nama_blok,
-                'total' => $total,
-                'terisi' => $terisi,
-                'persen' => $total > 0 ? (int) round($terisi / $total * 100) : 0,
-            ];
-        });
 
         $pendaftaranMenunggu = Jenazah::with(['lahanMakam.blok', 'pencatat'])
             ->where('status_pendaftaran', Jenazah::MENUNGGU)
@@ -59,7 +72,8 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'totalLahan', 'kosong', 'dipesan', 'terisi', 'menunggu', 'totalJenazah',
-            'tahun', 'terbit', 'lunas', 'tunggakan', 'nominalTunggakan', 'penerimaanBulanIni',
+            'tahun', 'terbit', 'lunas', 'nominalTerbit', 'nominalLunas', 'persenLunas',
+            'tunggakan', 'nominalTunggakan', 'penerimaanBulanIni',
             'blokStats', 'pendaftaranMenunggu', 'pemakamanPerBulan'
         ));
     }

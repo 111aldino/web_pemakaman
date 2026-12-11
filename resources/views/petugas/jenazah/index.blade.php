@@ -7,12 +7,13 @@
 <div class="page-head">
   <div>
     <h2>Data Jenazah</h2>
-    <p>Cari berdasarkan nama, saring per blok dan status pendaftaran.</p>
+    <p>Cari berdasarkan nama jenazah, nama blok, atau nomor lahan.</p>
   </div>
+  <a class="btn btn-primary btn-sm" href="{{ route('petugas.pendaftaran.create') }}">+ Pendaftaran Baru</a>
 </div>
 
 <form class="toolbar" method="GET" action="{{ route('petugas.jenazah.index') }}">
-  <input type="text" name="q" placeholder="Nama jenazah..." value="{{ request('q') }}">
+  <input type="text" name="q" placeholder="Nama jenazah atau kode lahan..." value="{{ request('q') }}">
   <select name="blok_id">
     <option value="">Semua blok</option>
     @foreach ($blok as $b)
@@ -33,27 +34,42 @@
   @if ($jenazah->isEmpty())
     <div class="empty">Tidak ada data jenazah yang cocok dengan pencarian.</div>
   @else
-    <table>
-      <thead>
-        <tr><th>Nama Jenazah</th><th>Lahan</th><th>Tanggal Wafat</th><th>Tanggal Dimakamkan</th><th>Ahli Waris</th><th>Status</th></tr>
-      </thead>
-      <tbody>
-        @foreach ($jenazah as $j)
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td><span class="name">{{ $j->nama }}</span></td>
-            <td><span class="code">{{ $j->labelLahan() }}</span></td>
-            <td>{{ $j->tanggal_wafat->translatedFormat('j M Y') }}</td>
-            <td>{{ $j->tanggal_dimakamkan->translatedFormat('j M Y') }}</td>
-            <td>{{ $j->ahliWaris->pluck('nama')->implode(', ') }}</td>
-            <td>
-              @if ($j->status_pendaftaran === 'menunggu')<span class="pill wait">Menunggu</span>
-              @elseif ($j->status_pendaftaran === 'disetujui')<span class="pill ok">Disetujui</span>
-              @else<span class="pill bad">Ditolak</span>@endif
-            </td>
+            <th>Nama Jenazah</th>
+            <th>Lahan</th>
+            <th>Tanggal Wafat</th>
+            <th>Tanggal Dimakamkan</th>
+            <th>Ahli Waris</th>
+            <th>Status</th>
+            @if (auth()->user()->isAdmin())<th style="text-align:right">Detail</th>@endif
           </tr>
-        @endforeach
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @foreach ($jenazah as $j)
+            <tr>
+              <td><span class="name">{{ $j->nama }}</span></td>
+              <td><span class="code">{{ $j->labelLahan() }}</span></td>
+              <td>{{ $j->tanggal_wafat->translatedFormat('j M Y') }}</td>
+              <td>{{ $j->tanggal_dimakamkan->translatedFormat('j M Y') }}</td>
+              <td>{{ $j->ahliWaris->pluck('nama')->implode(', ') }}</td>
+              <td>
+                @if ($j->status_pendaftaran === 'menunggu')<span class="pill wait">Menunggu</span>
+                @elseif ($j->status_pendaftaran === 'disetujui')<span class="pill ok">Disetujui</span>
+                @else<span class="pill bad">Ditolak</span>@endif
+              </td>
+              @if (auth()->user()->isAdmin())
+                <td style="text-align:right">
+                  <a class="btn btn-ghost btn-sm" href="{{ route('admin.verifikasi.show', $j) }}">Detail</a>
+                </td>
+              @endif
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
     {{ $jenazah->links() }}
   @endif
 </div>
