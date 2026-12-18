@@ -137,6 +137,7 @@ class LaporanController extends Controller
                     'nominal_terbit' => $group->sum('nominal'),
                     'nominal_lunas' => $lunas->sum('nominal'),
                     'nominal_tunggakan' => $tunggakan->sum('nominal'),
+                    'denda_tunggakan' => $tunggakan->sum(fn (Retribusi $r) => $r->denda()),
                 ];
             })->sortKeys();
 
@@ -154,6 +155,7 @@ class LaporanController extends Controller
                 'nominal_terbit' => $semua->sum('nominal'),
                 'nominal_lunas' => $lunas->sum('nominal'),
                 'nominal_tunggakan' => $tunggakan->sum('nominal'),
+                'denda_tunggakan' => $tunggakan->sum(fn (Retribusi $r) => $r->denda()),
             ],
         ];
     }

@@ -60,7 +60,7 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Lahan</th><th>Jenazah</th><th>Tahun</th><th>Nominal</th><th>Jatuh Tempo</th><th>Status</th><th>Pembayaran</th><th style="text-align:right">Aksi</th></tr>
+          <tr><th>Lahan</th><th>Jenazah</th><th>Tahun</th><th>Pokok</th><th>Denda</th><th>Total</th><th>Jatuh Tempo</th><th>Status</th><th>Pembayaran</th><th style="text-align:right">Aksi</th></tr>
         </thead>
         <tbody>
           @foreach ($retribusi as $r)
@@ -70,6 +70,8 @@
               <td><span class="name">{{ $r->lahanMakam->jenazah?->nama ?? '-' }}</span></td>
               <td class="num">{{ $r->tahun }}</td>
               <td class="num">Rp {{ number_format($r->nominal, 0, ',', '.') }}</td>
+              <td class="num">@if ($r->denda() > 0)Rp {{ number_format($r->denda(), 0, ',', '.') }} ({{ $r->bulanTerlambat() }} bln)@else-@endif</td>
+              <td class="num"><b>Rp {{ number_format($r->totalTagihan(), 0, ',', '.') }}</b></td>
               <td>{{ $r->jatuh_tempo->translatedFormat('j M Y') }}</td>
               <td>
                 @if ($r->status === 'lunas')<span class="pill ok">Lunas</span>

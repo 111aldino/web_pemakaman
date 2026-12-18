@@ -50,10 +50,14 @@ class DashboardController extends Controller
 
         $hariIni = now()->format('Y-m-d');
         $tunggakan = Retribusi::where('status', Retribusi::BELUM)
-            ->where('jatuh_tempo', '<', $hariIni)->count();
-        $nominalTunggakan = (int) Retribusi::where('status', Retribusi::BELUM)
-            ->where('jatuh_tempo', '<', $hariIni)->sum('nominal');
-        $penerimaanBulanIni = (int) Retribusi::where('status', Retribusi::LUNAS)
+            ->where('jatuh_tempo', '<', now()->format('Y-m-d'))->count();
+        $daftarTunggakan = Retribusi::with('lahanMakam.blok', 'lahanMakam.jenazah')
+            ->where('status', Retribusi::BELUM)
+            ->where('jatuh_tempo', '<', now()->format('Y-m-d'))
+            ->orderBy('jatuh_tempo')->get();
+        $nominalTunggakan = $daftarTunggakan->sum(fn (Retribusi $r) => $r->totalTagihan());
+        $dendaTunggakan = $daftarTunggakan->sum(fn (Retribusi $r) => $r->denda());
+        $penerimaanBulanIni = Retribusi::where('status', Retribusi::LUNAS)
             ->whereYear('tgl_bayar', now()->year)
             ->whereMonth('tgl_bayar', now()->month)
             ->sum('nominal');
@@ -73,7 +77,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', compact(
             'totalLahan', 'kosong', 'dipesan', 'terisi', 'menunggu', 'totalJenazah',
             'tahun', 'terbit', 'lunas', 'nominalTerbit', 'nominalLunas', 'persenLunas',
-            'tunggakan', 'nominalTunggakan', 'penerimaanBulanIni',
+            'tunggakan', 'nominalTunggakan', 'dendaTunggakan', 'daftarTunggakan', 'penerimaanBulanIni',
             'blokStats', 'pendaftaranMenunggu', 'pemakamanPerBulan'
         ));
     }

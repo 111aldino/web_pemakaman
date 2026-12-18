@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -48,6 +49,25 @@ class User extends Authenticatable
     public function ahliWaris(): HasMany
     {
         return $this->hasMany(AhliWaris::class);
+    }
+
+    /** Retribusi tunggakan (lewat jatuh tempo, belum lunas) milik keluarga ini. */
+    public function tunggakanRetribusi(): Collection
+    {
+        $lahanIds = Jenazah::whereHas('ahliWaris', fn ($q) => $q->where('user_id', $this->id))
+            ->pluck('lahan_makam_id')->filter();
+
+        return Retribusi::with('lahanMakam.blok')
+            ->whereIn('lahan_makam_id', $lahanIds)
+            ->where('status', Retribusi::BELUM)
+            ->where('jatuh_tempo', '<', now()->format('Y-m-d'))
+            ->orderBy('jatuh_tempo')
+            ->get();
+    }
+
+    public function punyaTunggakan(): bool
+    {
+        return $this->tunggakanRetribusi()->isNotEmpty();
     }
 
     /** Pendaftaran jenazah yang dicatat oleh pengguna ini. */

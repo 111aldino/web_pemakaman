@@ -23,6 +23,25 @@ class PendaftaranService
      */
     public function ajukan(array $data, User $pencatat): Jenazah
     {
+        // Pembatasan layanan: akun keluarga yang masih punya tunggakan
+        // retribusi tidak dapat mengajukan pendaftaran pemakaman baru
+        // sampai tunggakannya lunas.
+        foreach ($data['ahli_waris'] as $waris) {
+            if (empty($waris['user_id'])) {
+                continue;
+            }
+            $akun = User::find($waris['user_id']);
+            $tunggakan = $akun?->tunggakanRetribusi();
+            if ($tunggakan && $tunggakan->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'ahli_waris' => 'Pendaftaran ditolak: akun keluarga '.$akun->nama.' masih memiliki '
+                        .$tunggakan->count().' tunggakan retribusi (total Rp '
+                        .number_format($tunggakan->sum(fn (Retribusi $r) => $r->totalTagihan()), 0, ',', '.')
+                        .' termasuk denda). Lunasi tunggakan terlebih dahulu sebelum mengajukan layanan baru.',
+                ]);
+            }
+        }
+
         return DB::transaction(function () use ($data, $pencatat) {
             $lahan = LahanMakam::whereKey($data['lahan_makam_id'])->lockForUpdate()->firstOrFail();
 

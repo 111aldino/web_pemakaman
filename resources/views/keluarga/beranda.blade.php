@@ -36,7 +36,7 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
     </span>
     <div class="alert-body">
-      Anda memiliki <strong>{{ $belumLunas->count() }} tagihan retribusi</strong> yang belum lunas (total <strong>Rp {{ number_format($belumLunas->sum('nominal'), 0, ',', '.') }}</strong>). Pembayaran dilakukan di loket UPTD Pemakaman TPU Kamboja dengan menyebutkan kode lahan.
+      Anda memiliki <strong>{{ $belumLunas->count() }} tagihan retribusi</strong> yang belum lunas (total <strong>Rp {{ number_format($belumLunas->sum(fn ($r) => $r->totalTagihan()), 0, ',', '.') }}</strong> termasuk denda keterlambatan 2% per bulan). Selama tunggakan belum lunas, pengajuan layanan/pendaftaran pemakaman baru dibatasi. Pembayaran dilakukan di loket UPTD Pemakaman TPU Kamboja dengan menyebutkan kode lahan.
     </div>
   </div>
 @endif
@@ -86,7 +86,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Lahan</th><th>Tahun</th><th>Nominal</th><th>Jatuh Tempo</th><th>Status</th><th>Tanggal Bayar</th><th style="text-align:right" class="no-print">Bukti Bayar</th></tr>
+            <tr><th>Lahan</th><th>Tahun</th><th>Pokok</th><th>Denda</th><th>Total</th><th>Jatuh Tempo</th><th>Status</th><th>Tanggal Bayar</th><th style="text-align:right" class="no-print">Bukti Bayar</th></tr>
           </thead>
           <tbody>
             @foreach ($retribusi as $r)
@@ -94,6 +94,8 @@
                 <td><span class="code">{{ $r->lahanMakam->label() }}</span></td>
                 <td class="num">{{ $r->tahun }}</td>
                 <td class="num">Rp {{ number_format($r->nominal, 0, ',', '.') }}</td>
+                <td class="num">@if ($r->denda() > 0)Rp {{ number_format($r->denda(), 0, ',', '.') }} ({{ $r->bulanTerlambat() }} bln)@else-@endif</td>
+                <td class="num"><b>Rp {{ number_format($r->totalTagihan(), 0, ',', '.') }}</b></td>
                 <td>{{ $r->jatuh_tempo->translatedFormat('j M Y') }}</td>
                 <td>
                   @if ($r->status === 'lunas')<span class="pill ok">Lunas</span>

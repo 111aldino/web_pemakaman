@@ -56,7 +56,7 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Blok</th><th>Terbit</th><th>Lunas</th><th>Belum</th><th>Tunggakan</th><th>Realisasi</th><th>Nominal Terbit</th><th>Nominal Lunas</th><th>Nominal Tunggakan</th></tr>
+          <tr><th>Blok</th><th>Terbit</th><th>Lunas</th><th>Belum</th><th>Tunggakan</th><th>Realisasi</th><th>Nominal Terbit</th><th>Nominal Lunas</th><th>Pokok Tunggakan</th><th>Denda</th><th>Total Tunggakan</th></tr>
         </thead>
         <tbody>
           @foreach ($rekap['per_blok'] as $b)
@@ -71,6 +71,8 @@
               <td class="num">Rp {{ number_format($b['nominal_terbit'], 0, ',', '.') }}</td>
               <td class="num" style="color:var(--green)">Rp {{ number_format($b['nominal_lunas'], 0, ',', '.') }}</td>
               <td class="num" style="color:var(--red)">Rp {{ number_format($b['nominal_tunggakan'], 0, ',', '.') }}</td>
+              <td class="num">Rp {{ number_format($b['denda_tunggakan'], 0, ',', '.') }}</td>
+              <td class="num"><b>Rp {{ number_format($b['nominal_tunggakan'] + $b['denda_tunggakan'], 0, ',', '.') }}</b></td>
             </tr>
           @endforeach
         </tbody>
@@ -85,6 +87,8 @@
             <td class="num"><b>Rp {{ number_format($tot['nominal_terbit'], 0, ',', '.') }}</b></td>
             <td class="num"><b>Rp {{ number_format($tot['nominal_lunas'], 0, ',', '.') }}</b></td>
             <td class="num"><b>Rp {{ number_format($tot['nominal_tunggakan'], 0, ',', '.') }}</b></td>
+            <td class="num"><b>Rp {{ number_format($tot['denda_tunggakan'], 0, ',', '.') }}</b></td>
+            <td class="num"><b>Rp {{ number_format($tot['nominal_tunggakan'] + $tot['denda_tunggakan'], 0, ',', '.') }}</b></td>
           </tr>
         </tfoot>
       </table>

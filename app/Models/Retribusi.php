@@ -20,6 +20,9 @@ class Retribusi extends Model
     public const BELUM = 'belum';
     public const LUNAS = 'lunas';
 
+    /** Denda keterlambatan: 2% dari nominal pokok per bulan terlambat. */
+    public const DENDA_PERSEN_PER_BULAN = 2;
+
     protected function casts(): array
     {
         return [
@@ -44,6 +47,30 @@ class Retribusi extends Model
     public function isTunggakan(): bool
     {
         return $this->status === self::BELUM && $this->jatuh_tempo->lt(now()->startOfDay());
+    }
+
+    /** Bulan terlambat: bulan berjalan yang sudah dimulai dihitung 1 bulan. */
+    public function bulanTerlambat(): int
+    {
+        if (! $this->isTunggakan()) {
+            return 0;
+        }
+
+        $bulanPenuh = (int) $this->jatuh_tempo->diffInMonths(now());
+
+        return max(1, $bulanPenuh + ($this->jatuh_tempo->copy()->addMonths($bulanPenuh)->format('Y-m-d') < now()->format('Y-m-d') ? 1 : 0));
+    }
+
+    /** Denda berjalan (0 bila belum jatuh tempo / sudah lunas). */
+    public function denda(): int
+    {
+        return (int) round($this->nominal * self::DENDA_PERSEN_PER_BULAN / 100 * $this->bulanTerlambat());
+    }
+
+    /** Total yang harus dibayar: pokok + denda. */
+    public function totalTagihan(): int
+    {
+        return $this->nominal + $this->denda();
     }
 
     public function statusLabel(): string

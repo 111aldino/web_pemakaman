@@ -185,7 +185,23 @@
     <div class="due"><div><b>Tagihan terbit</b><span>Rp {{ number_format($nominalTerbit, 0, ',', '.') }}</span></div><span class="amt">{{ number_format($terbit, 0, ',', '.') }}</span></div>
     <div class="due"><div><b>Sudah lunas</b><span>Rp {{ number_format($nominalLunas, 0, ',', '.') }}</span></div><span class="amt" style="color:var(--green)">{{ number_format($lunas, 0, ',', '.') }}</span></div>
     <div class="due"><div><b>Belum lunas</b><span>Menunggu pembayaran</span></div><span class="amt">{{ number_format($terbit - $lunas, 0, ',', '.') }}</span></div>
-    <div class="due"><div><b>Tunggakan aktif</b><span>Melewati jatuh tempo</span></div><span class="amt" style="color:var(--red)">{{ number_format($tunggakan, 0, ',', '.') }} &middot; Rp {{ number_format($nominalTunggakan, 0, ',', '.') }}</span></div>
+    <div class="due"><div><b>Tunggakan aktif</b><span>Melewati jatuh tempo, termasuk denda Rp {{ number_format($dendaTunggakan, 0, ',', '.') }}</span></div><span class="amt" style="color:var(--red)">{{ number_format($tunggakan, 0, ',', '.') }} &middot; Rp {{ number_format($nominalTunggakan, 0, ',', '.') }}</span></div>
+    @if ($daftarTunggakan->isNotEmpty())
+      <table style="margin-top:10px">
+        <thead><tr><th>Lahan</th><th>Jenazah</th><th>Tahun</th><th>Total + Denda</th></tr></thead>
+        <tbody>
+          @foreach ($daftarTunggakan->take(10) as $r)
+            <tr>
+              <td><span class="code">{{ $r->lahanMakam->label() }}</span></td>
+              <td>{{ $r->lahanMakam->jenazah?->nama ?? '-' }}</td>
+              <td class="num">{{ $r->tahun }}</td>
+              <td class="num">Rp {{ number_format($r->totalTagihan(), 0, ',', '.') }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+      @if ($daftarTunggakan->count() > 10)<p style="font-size:12px">dan {{ $daftarTunggakan->count() - 10 }} tunggakan lainnya — lihat menu Retribusi.</p>@endif
+    @endif
   </div>
 </div>
 @endsection
